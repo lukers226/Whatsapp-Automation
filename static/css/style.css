@@ -1,0 +1,90 @@
+/* Custom styles for WhatsApp Automation */
+body {
+    background-color: #f8f9fa;
+}
+
+.navbar-brand i {
+    color: #25d366;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    background-color: #fff;
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+}
+
+.message-preview {
+    display: block;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.quick-schedule {
+    transition: all 0.2s;
+}
+
+.quick-schedule:hover {
+    transform: translateY(-1px);
+}
+
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+.text-success {
+    color: #25d366 !important;
+}
+
+.bg-success {
+    background-color: #25d366 !important;
+}
+
+.btn-success {
+    background-color: #25d366;
+    border-color: #25d366;
+}
+
+.btn-success:hover {
+    background-color: #128c7e;
+    border-color: #128c7e;
+}
+
+.nav-tabs .nav-link.active {
+    color: #25d366;
+    border-bottom-color: #25d366;
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+}
+
+/* Animation for status updates */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.status-checking {
+    animation: pulse 1.5s infinite;
+}

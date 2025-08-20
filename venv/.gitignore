@@ -1,0 +1,74 @@
+# Virtual Environment
+venv/
+env/
+.env
+
+# Database
+*.db
+*.sqlite3
+instance/
+
+# Chrome Profile Directories
+chrome_profile*/
+*chrome_profile*
+
+# Logs
+*.log
+logs/
+
+# Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Selenium
+geckodriver.log
+chromedriver.log
+*.png
+*.jpg
+*.jpeg
+screenshots/
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+
+# Environment variables
+.env
+config.py
+
+# Flask session
+flask_session/
+
+# Screenshots and debug files
+whatsapp_debug.png
+debug_*.png

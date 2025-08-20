@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Compose Message - WhatsApp Automation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-edit"></i> Compose Message</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-envelope"></i> New Message</h5>
+            </div>
+            <div class="card-body">
+                <form id="compose-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Recipient Name (Optional)</label>
+                                <input type="text" id="recipient-name" class="form-control" placeholder="Enter name">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Phone Number *</label>
+                                <input type="tel" id="recipient-phone" class="form-control" placeholder="+91XXXXXXXXXX" required>
+                                <div class="form-text">Include country code (e.g., +919876543210)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Message *</label>
+                        <textarea id="message-content" class="form-control" rows="6" placeholder="Type your message here..." required></textarea>
+                        <div class="form-text">
+                            Characters: <span id="char-count">0</span> | Words: <span id="word-count">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Schedule Date *</label>
+                                <input type="date" id="schedule-date" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Schedule Time *</label>
+                                <input type="time" id="schedule-time" class="form-control" required>
+                                <div class="form-text" id="time-helper">Format: hh:mm AM/PM</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="button" id="send-now-btn" class="btn btn-success">
+                            <i class="fas fa-paper-plane"></i> Send Now
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-clock"></i> Schedule Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Always include country code in phone numbers
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Test with your own number first
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Keep messages personal and relevant
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Respect WhatsApp's terms of service
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        Don't send spam or bulk messages
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-clock"></i> Quick Schedule</h5>
+            </div>
+            <div class="card-body">
+                <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 quick-schedule" data-minutes="5">
+                    +5 min
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 quick-schedule" data-minutes="30">
+                    +30 min
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 quick-schedule" data-hours="1">
+                    +1 hour
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 quick-schedule" data-hours="24">
+                    +1 day
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Format date to 12-hour clock with AM/PM
+function to12HourString(date) {
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    let ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; // 0 = 12
+    let minStr = minutes < 10 ? '0' + minutes : minutes;
+    return `${hours}:${minStr} ${ampm}`;
+}
+
+// Initialize date/time inputs with current date/time
+function initializeDateTimes() {
+    const now = new Date();
+    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    
+    // Set default date to tomorrow
+    document.getElementById('schedule-date').value = tomorrow.toISOString().split('T')[0];
+    
+    // Set default time to current time (removed the +1 hour)
+    document.getElementById('schedule-time').value = now.toTimeString().slice(0, 5);
+    
+    // Show formatted 12-hour time as helper text
+    document.getElementById('time-helper').textContent = 
+        "Current selection: " + to12HourString(now) + " (12-hour format)";
+}
+
+// Update character and word count
+function updateCounts() {
+    const content = document.getElementById('message-content').value;
+    document.getElementById('char-count').textContent = content.length;
+    document.getElementById('word-count').textContent = content.trim() ? content.trim().split(/\s+/).length : 0;
+}
+
+// Time input change event
+document.getElementById('schedule-time').addEventListener('input', function() {
+    const inputTime = this.value;
+    if (inputTime) {
+        // inputTime is 'HH:MM' in 24-hour format
+        const d = new Date();
+        let [h, m] = inputTime.split(':');
+        d.setHours(parseInt(h));
+        d.setMinutes(parseInt(m));
+        document.getElementById('time-helper').textContent = 
+            "Current selection: " + to12HourString(d) + " (12-hour format)";
+    } else {
+        document.getElementById('time-helper').textContent = "Format: hh:mm AM/PM";
+    }
+});
+
+// Quick schedule buttons
+document.querySelectorAll('.quick-schedule').forEach(button => {
+    button.addEventListener('click', function() {
+        const now = new Date();
+        const minutes = parseInt(this.dataset.minutes) || 0;
+        const hours = parseInt(this.dataset.hours) || 0;
+        
+        const scheduledTime = new Date(now.getTime() + (minutes * 60 * 1000) + (hours * 60 * 60 * 1000));
+        
+        document.getElementById('schedule-date').value = scheduledTime.toISOString().split('T')[0];
+        document.getElementById('schedule-time').value = scheduledTime.toTimeString().slice(0, 5);
+        
+        // Show formatted 12-hour time
+        document.getElementById('time-helper').textContent =
+            "Current selection: " + to12HourString(scheduledTime) + " (12-hour format)";
+    });
+});
+
+// Form submission
+document.getElementById('compose-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    scheduleMessage();
+});
+
+// Send now button
+document.getElementById('send-now-btn').addEventListener('click', function() {
+    const now = new Date();
+    const sendTime = new Date(now.getTime() + 30 * 1000); // 30 seconds from now
+    
+    document.getElementById('schedule-date').value = sendTime.toISOString().split('T')[0];
+    document.getElementById('schedule-time').value = sendTime.toTimeString().slice(0, 5);
+    
+    // Show formatted 12-hour time
+    document.getElementById('time-helper').textContent =
+        "Current selection: " + to12HourString(sendTime) + " (12-hour format)";
+    
+    scheduleMessage();
+});
+
+function scheduleMessage() {
+    const form = document.getElementById('compose-form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    // Disable form
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Scheduling...';
+    
+    // Get form data
+    const name = document.getElementById('recipient-name').value;
+    const phone = document.getElementById('recipient-phone').value;
+    const message = document.getElementById('message-content').value;
+    const date = document.getElementById('schedule-date').value;
+    const time = document.getElementById('schedule-time').value;
+    
+    // Combine date and time
+    const scheduleTime = new Date(`${date}T${time}`);
+    
+    // Validate
+    if (!phone || !message || !date || !time) {
+        alert('Please fill in all required fields');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-clock"></i> Schedule Message';
+        return;
+    }
+    
+    if (scheduleTime <= new Date()) {
+        alert('Schedule time must be in the future');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-clock"></i> Schedule Message';
+        return;
+    }
+    
+    // Send request
+    fetch('/schedule_message', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            name: name,
+            phone: phone,
+            message: message,
+            schedule_time: scheduleTime.toISOString()
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Message scheduled successfully!');
+            window.location.href = '/dashboard';
+        } else {
+            alert('Error scheduling message: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error scheduling message');
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-clock"></i> Schedule Message';
+    });
+}
+
+// Event listeners
+document.getElementById('message-content').addEventListener('input', updateCounts);
+
+// Initialize
+initializeDateTimes();
+updateCounts();
+</script>
+{% endblock %}

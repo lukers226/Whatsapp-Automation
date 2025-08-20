@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - WhatsApp Automation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+        <hr>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ stats.total }}</h4>
+                        <p class="mb-0">Total Messages</p>
+                    </div>
+                    <i class="fas fa-envelope fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ stats.sent }}</h4>
+                        <p class="mb-0">Sent</p>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ stats.pending }}</h4>
+                        <p class="mb-0">Pending</p>
+                    </div>
+                    <i class="fas fa-clock fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ stats.failed }}</h4>
+                        <p class="mb-0">Failed</p>
+                    </div>
+                    <i class="fas fa-exclamation-circle fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- WhatsApp Connection Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fab fa-whatsapp"></i> WhatsApp Connection</h5>
+            </div>
+            <div class="card-body">
+                <div id="whatsapp-status" class="d-flex align-items-center">
+                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                    <span>Checking connection status...</span>
+                </div>
+                <button id="connect-btn" class="btn btn-success mt-2" style="display: none;">
+                    <i class="fab fa-whatsapp"></i> Connect to WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Messages -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5><i class="fas fa-history"></i> Recent Messages</h5>
+                <a href="{{ url_for('compose') }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> New Message
+                </a>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Message</th>
+                                <th>Scheduled Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for message in messages %}
+                            <tr>
+                                <td>
+                                    <strong>{{ message.recipient_name or 'Unknown' }}</strong><br>
+                                    <small class="text-muted">{{ message.recipient_phone }}</small>
+                                </td>
+                                <td>
+                                    <span class="message-preview">{{ message.message_content[:50] }}{% if message.message_content|length > 50 %}...{% endif %}</span>
+                                </td>
+                                <td class="scheduled-time-cell" data-utc-time="{{ message.scheduled_time.isoformat() }}">
+                                    Loading...
+                                </td>
+                                <td>
+                                    {% if message.status == 'sent' %}
+                                        <span class="badge bg-success">Sent</span>
+                                    {% elif message.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% elif message.status == 'failed' %}
+                                        <span class="badge bg-danger">Failed</span>
+                                    {% elif message.status == 'cancelled' %}
+                                        <span class="badge bg-secondary">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if message.status == 'pending' %}
+                                    <button class="btn btn-sm btn-outline-danger cancel-message" data-message-id="{{ message.id }}">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No messages scheduled yet.</p>
+                    <a href="{{ url_for('compose') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Schedule Your First Message
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Convert UTC time back to local time for display
+function convertUTCToLocal(utcTimeString) {
+    // Create a date object from the UTC string
+    const utcDate = new Date(utcTimeString);
+    
+    // Format to local time with 12-hour format
+    const options = {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+    };
+    
+    return utcDate.toLocaleString('en-US', options);
+}
+
+// Update all scheduled times to show local time
+function updateScheduledTimes() {
+    document.querySelectorAll('.scheduled-time-cell').forEach(cell => {
+        const utcTime = cell.dataset.utcTime;
+        if (utcTime) {
+            const localTime = convertUTCToLocal(utcTime);
+            cell.textContent = localTime;
+        }
+    });
+}
+
+// Check WhatsApp connection status
+function checkWhatsAppStatus() {
+    fetch('/whatsapp_status')
+        .then(response => response.json())
+        .then(data => {
+            const statusDiv = document.getElementById('whatsapp-status');
+            const connectBtn = document.getElementById('connect-btn');
+            
+            // Map different status values to display
+            switch(data.status) {
+                case 'connected':
+                    statusDiv.innerHTML = '<i class="fas fa-check-circle text-success me-2"></i>Connected to WhatsApp Web';
+                    connectBtn.style.display = 'none';
+                    break;
+                case 'qr_required':
+                    statusDiv.innerHTML = '<i class="fas fa-qrcode text-warning me-2"></i>QR code scan required - Please scan the QR code in WhatsApp Web';
+                    connectBtn.style.display = 'inline-block';
+                    connectBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Open WhatsApp Web';
+                    break;
+                case 'loading':
+                    statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin text-info me-2"></i>WhatsApp Web is loading...';
+                    connectBtn.style.display = 'none';
+                    break;
+                case 'disconnected':
+                    statusDiv.innerHTML = '<i class="fas fa-times-circle text-danger me-2"></i>Not connected to WhatsApp Web';
+                    connectBtn.style.display = 'inline-block';
+                    connectBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Connect to WhatsApp';
+                    break;
+                case 'error':
+                    statusDiv.innerHTML = '<i class="fas fa-exclamation-triangle text-danger me-2"></i>Connection error: ' + (data.message || 'Unknown error');
+                    connectBtn.style.display = 'inline-block';
+                    connectBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Retry Connection';
+                    break;
+                default:
+                    statusDiv.innerHTML = '<i class="fas fa-question-circle text-secondary me-2"></i>Unknown status: ' + data.status;
+                    connectBtn.style.display = 'inline-block';
+                    break;
+            }
+        })
+        .catch(error => {
+            console.error('Error checking WhatsApp status:', error);
+            const statusDiv = document.getElementById('whatsapp-status');
+            statusDiv.innerHTML = '<i class="fas fa-times-circle text-danger me-2"></i>Error checking status';
+            document.getElementById('connect-btn').style.display = 'inline-block';
+        });
+}
+
+// Connect to WhatsApp
+document.getElementById('connect-btn').addEventListener('click', function() {
+    this.disabled = true;
+    this.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Connecting...';
+    
+    fetch('/connect_whatsapp')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (data.logged_in) {
+                    checkWhatsAppStatus();
+                } else {
+                    alert('WhatsApp Web opened. Please scan the QR code to login, then refresh this page.');
+                    setTimeout(checkWhatsAppStatus, 5000);
+                }
+            } else {
+                alert('Error connecting to WhatsApp: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error connecting to WhatsApp:', error);
+            alert('Error connecting to WhatsApp');
+        })
+        .finally(() => {
+            this.disabled = false;
+            this.innerHTML = '<i class="fab fa-whatsapp"></i> Connect to WhatsApp';
+        });
+});
+
+// Cancel message
+document.querySelectorAll('.cancel-message').forEach(button => {
+    button.addEventListener('click', function() {
+        const messageId = this.dataset.messageId;
+        if (confirm('Are you sure you want to cancel this message?')) {
+            this.disabled = true;
+            this.innerHTML = '<div class="spinner-border spinner-border-sm"></div>';
+            
+            fetch(`/cancel_message/${messageId}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error cancelling message: ' + (data.error || 'Unknown error'));
+                    this.disabled = false;
+                    this.innerHTML = '<i class="fas fa-times"></i> Cancel';
+                }
+            })
+            .catch(error => {
+                console.error('Error cancelling message:', error);
+                alert('Error cancelling message');
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-times"></i> Cancel';
+            });
+        }
+    });
+});
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    // Convert UTC times to local times on page load
+    updateScheduledTimes();
+    
+    // Check WhatsApp status on page load
+    checkWhatsAppStatus();
+    
+    // Auto-refresh status every 30 seconds
+    setInterval(checkWhatsAppStatus, 30000);
+});
+</script>
+{% endblock %}
